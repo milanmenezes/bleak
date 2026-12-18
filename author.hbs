@@ -16,10 +16,10 @@
 			{{/if}}
 			<span class="header-meta">
 				{{#if location}}
-				<span><i class="icon-location"></i> {{location}}</span>
+				<span>{{> "icons/location"}} {{location}}</span>
 				{{/if}}
 				{{#if website}}
-				<span><i class="icon-link"></i> <a target="_blank" rel="noopener noreferrer" href="{{website}}">{{t "Website"}}</a></span>
+				<span>{{> "icons/link"}} <a target="_blank" rel="noopener noreferrer" href="{{website}}">{{t "Website"}}</a></span>
 				{{/if}}
 				{{#social_accounts this}}
 				<span class="header-meta-social header-meta-{{type}}"><a target="_blank" rel="noopener noreferrer" href="{{href}}" aria-label="{{name}}" title="{{name}}">{{#> (concat "icons/" type)}}{{/undefined}} {{name}}</a></span>
@@ -36,14 +36,15 @@
 	{{/if}}
 </header>
 {{/author}}
-	<div class="wrapper-o">
-		<div id="post-index" class="wrapper">
 
-			<main class="content" role="main">
+<div class="wrapper-o">
+	<div id="post-index" class="wrapper">
 
-				{{> "loop"}}
+		<main id="main-content" class="content" role="main">
 
-			</main>
+			{{> "loop"}}
 
-		</div>
+		</main>
+
 	</div>
+</div>

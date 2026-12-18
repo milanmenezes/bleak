@@ -1,0 +1,18 @@
+{{!< default}}
+
+<main id="main-content" class="content" role="main">
+	<div class="wrapper-o">
+		<div class="wrapper error-wrapper">
+			<section class="error-content">
+				<h1 class="error-code">404</h1>
+				<p class="error-description">{{t "Page not found"}}</p>
+				<div class="error-actions">
+					<a class="error-link error-link-primary" href="{{@site.url}}">{{> "icons/arrow-left"}} {{t "Go to the front page"}}</a>
+					{{#if @custom.show_search}}
+					<a class="error-link" href="#/search" data-ghost-search>{{> "icons/search"}} {{t "Search"}}</a>
+					{{/if}}
+				</div>
+			</section>
+		</div>
+	</div>
+</main>

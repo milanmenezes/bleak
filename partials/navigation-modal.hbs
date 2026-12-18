@@ -1,7 +1,7 @@
-<div id="menu" data-target="menu">
+<div id="menu" data-target="menu" role="dialog" aria-modal="true" aria-label='{{t "Menu"}}'>
 	<div class="menu-header">
 		<span class="menu-label">{{t "Menu"}}</span>
-		<a class="menu-close" data-action="menu" data-target="menu" aria-label="Close"></a>
+		<button class="menu-close" type="button" data-action="menu" data-target="menu" aria-label='{{t "Close"}}'></button>
 	</div>
 	{{#if @site.navigation}}
 	{{navigation}}

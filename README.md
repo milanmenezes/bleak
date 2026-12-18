@@ -62,29 +62,31 @@ You can make the navigation stick to the top by adding the following lines via c
 
 ## Development
 
-Install [Grunt](http://gruntjs.com/getting-started/):
+Requires **Node.js 20+** and **Ghost >= 6.38.0**.
 
-	npm install -g grunt-cli
+Install dependencies:
 
-Install Grunt modules:
+```bash
+npm install
+```
 
-	npm install
+Build CSS and JS (Dart Sass, PostCSS, esbuild):
 
-Install [Bower](https://bower.io):
+```bash
+npm run build
+```
 
-	npm install -g bower
+Watch for changes during development:
 
-Install Bower components:
+```bash
+npm run dev
+```
 
-	bower install
+Validate Ghost 6.x theme compatibility with `gscan`:
 
-Build Grunt project:
-
-	grunt
-
-Distribute Grunt project:
-
-	grunt build
+```bash
+npm test
+```
 
 ## Copyright & License
 

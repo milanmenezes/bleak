@@ -1,352 +1,243 @@
-jQuery(function($) {
+import hljs from 'highlight.js/lib/core';
+import bash from 'highlight.js/lib/languages/bash';
+import c from 'highlight.js/lib/languages/c';
+import cpp from 'highlight.js/lib/languages/cpp';
+import csharp from 'highlight.js/lib/languages/csharp';
+import css from 'highlight.js/lib/languages/css';
+import diff from 'highlight.js/lib/languages/diff';
+import dockerfile from 'highlight.js/lib/languages/dockerfile';
+import go from 'highlight.js/lib/languages/go';
+import graphql from 'highlight.js/lib/languages/graphql';
+import handlebars from 'highlight.js/lib/languages/handlebars';
+import ini from 'highlight.js/lib/languages/ini';
+import java from 'highlight.js/lib/languages/java';
+import javascript from 'highlight.js/lib/languages/javascript';
+import json from 'highlight.js/lib/languages/json';
+import kotlin from 'highlight.js/lib/languages/kotlin';
+import markdown from 'highlight.js/lib/languages/markdown';
+import nginx from 'highlight.js/lib/languages/nginx';
+import php from 'highlight.js/lib/languages/php';
+import plaintext from 'highlight.js/lib/languages/plaintext';
+import powershell from 'highlight.js/lib/languages/powershell';
+import python from 'highlight.js/lib/languages/python';
+import ruby from 'highlight.js/lib/languages/ruby';
+import rust from 'highlight.js/lib/languages/rust';
+import scss from 'highlight.js/lib/languages/scss';
+import shell from 'highlight.js/lib/languages/shell';
+import sql from 'highlight.js/lib/languages/sql';
+import swift from 'highlight.js/lib/languages/swift';
+import typescript from 'highlight.js/lib/languages/typescript';
+import xml from 'highlight.js/lib/languages/xml';
+import yaml from 'highlight.js/lib/languages/yaml';
 
-	var html = $('html');
-	var body = $('body');
+const languages = {
+    bash, sh: bash, zsh: bash,
+    c, cpp, csharp, cs: csharp,
+    css, scss, diff, dockerfile, docker: dockerfile,
+    go, graphql, handlebars, hbs: handlebars,
+    ini, toml: ini, java,
+    javascript, js: javascript, jsx: javascript,
+    json, kotlin, markdown, md: markdown,
+    nginx, php, plaintext, text: plaintext,
+    powershell, python, py: python,
+    ruby, rust, shell, sql, swift,
+    typescript, ts: typescript, tsx: typescript,
+    xml, html: xml, svg: xml, yaml, yml: yaml
+};
 
-	/* ==========================================================================
-	   Menu Function
-	   ========================================================================== */
+Object.entries(languages).forEach(([name, def]) => hljs.registerLanguage(name, def));
 
-	body.on('click', '[data-action="menu"]', function() {
-		var action = $(this).data('action');
-		var target = $('[data-target="' + $(this).data('target') + '"]').not('[data-action]');
-		menu(target)
-	});
+document.addEventListener('DOMContentLoaded', () => {
+    const html = document.documentElement;
+    const body = document.body;
 
-	var menuActive = false;
-	function menu(target) {
-		if(!menuActive) {
-			html.addClass('menu-initial');
-			target.addClass('initial');
-			setTimeout(function() {
-				html.addClass('menu-active');
-				target.addClass('active');
-			}, 1);
-			menuActive = true;
-		} else {
-			target.removeClass('active');
-			html.removeClass('menu-active');
-			setTimeout(function() {
-				target.removeClass('initial');
-				html.removeClass('menu-initial');
-			}, 300);
-			menuActive = false;
-		}
-	}
+    /* ==========================================================================
+       Accessible Mobile Menu
+       ========================================================================== */
 
-	body.on('click', '.overlay, #menu a, #menu button[data-portal]', function() {
-		var portalTarget = $(this).attr('data-portal');
-		if (portalTarget) {
-			window.location.hash = '#/portal/' + portalTarget;
-		}
-		if (html.hasClass('menu-active')) {
-			var target = $('[data-target="menu"]').not('[data-action]');
-			menu(target);
-		}
-	});
+    const menuEl = document.getElementById('menu');
+    let menuActive = false;
+    let lastTrigger = null;
 
+    function setMenuOpen(open, trigger) {
+        if (!menuEl || open === menuActive) return;
+        menuActive = open;
 
-	/* ==========================================================================
-	   Masonry
-	   ========================================================================== */
+        document.querySelectorAll('[data-action="menu"][aria-expanded]').forEach((btn) => {
+            btn.setAttribute('aria-expanded', String(open));
+        });
 
-	function grid() {
-		$('.post-list .post .post-image img').each(function() {
-			var img = $(this);
-			img.on('load', function() {
-				img.parents('.post-image').css({
-					'height' : '0',
-					'padding-bottom' : 100 / img.width() * img.height() + '%'
-				});
-			});
-	    });
-		var postlist = $('.post-list').masonry({
-			itemSelector			: '.post',
-			isAnimated				: false,
-			gutter					: 0,
-			columnWidth				: 1,
-			transitionDuration		: 0
-		}).imagesLoaded().always(function() {
-			postlist.masonry('layout');
-		});
-	}
-	grid();
+        if (open) {
+            lastTrigger = trigger || document.activeElement;
+            html.classList.add('menu-initial');
+            menuEl.classList.add('initial');
+            requestAnimationFrame(() => {
+                html.classList.add('menu-active');
+                menuEl.classList.add('active');
+                const closeBtn = menuEl.querySelector('.menu-close');
+                if (closeBtn) closeBtn.focus();
+            });
+        } else {
+            menuEl.classList.remove('active');
+            html.classList.remove('menu-active');
+            window.setTimeout(() => {
+                if (!menuActive) {
+                    menuEl.classList.remove('initial');
+                    html.classList.remove('menu-initial');
+                }
+            }, 300);
+            if (lastTrigger && typeof lastTrigger.focus === 'function') {
+                lastTrigger.focus();
+                lastTrigger = null;
+            }
+        }
+    }
 
-	/* ==========================================================================
-	   Run Highlight
-	   ========================================================================== */
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-action="menu"]');
+        if (trigger) {
+            event.preventDefault();
+            setMenuOpen(!menuActive, trigger);
+            return;
+        }
 
-	function highlight() {
-		$('pre code').each(function(i, e) {
-			hljs.highlightBlock(e);
-			var code = $(this);
-			var lines = code.html().split(/\n(?!$)/g).length;
-			var numbers = [];
-			if (lines > 1) {
-        lines++;
-      }
-			for (i = 1; i < lines; i++) {
-				numbers += '<span class="line" aria-hidden="true">' + i + '</span>';
-			}
-			code.parent().addClass('codeblock').append('<div class="lines">' + numbers + '</div>');
-		});
-	}
-	highlight();
+        if (menuActive && event.target.closest('.overlay, #menu a, #menu button[data-portal]')) {
+            setMenuOpen(false);
+        }
+    });
 
-	/* ==========================================================================
-	   Gallery
-	   ========================================================================== */
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuActive) {
+            setMenuOpen(false);
+        }
+    });
 
-	function gallery() {
-		var images = document.querySelectorAll('.kg-gallery-image img');
-		images.forEach(function (image) {
-			var container = image.closest('.kg-gallery-image');
-			var width = image.attributes.width.value;
-			var height = image.attributes.height.value;
-			var ratio = width / height;
-			container.style.flex = ratio + ' 1 0%';
-		});
-	}
-	gallery();
+    /* ==========================================================================
+       Syntax Highlighting, Line Numbers & Copy Button
+       ========================================================================== */
 
-	/* ==========================================================================
-	   Fitvids
-	   ========================================================================== */
+    const copyLabel = body.dataset.copyLabel || 'Copy';
+    const copiedLabel = body.dataset.copiedLabel || 'Copied';
 
-	function video() {
-		$('#wrapper').fitVids();
-	}
-	video();
+    async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+    }
 
-	/* ==========================================================================
-	   Initialize comments (Ghost native or optional Disqus fallback)
-	   ========================================================================== */
+    document.querySelectorAll('pre code').forEach((codeEl) => {
+        const pre = codeEl.parentElement;
+        if (!pre || pre.classList.contains('codeblock')) return;
 
-	function comments() {
-		var nativeRoot = document.getElementById('post-comments');
-		if (nativeRoot) {
-			return;
-		}
+        const rawText = codeEl.textContent || '';
+        hljs.highlightElement(codeEl);
 
-		var disqusEl = document.getElementById('disqus_thread');
-		var shortname = (disqusEl && disqusEl.getAttribute('data-disqus-shortname')) || (typeof disqus !== 'undefined' ? disqus : '');
+        const lineCount = rawText.replace(/\n$/, '').split('\n').length;
+        const linesEl = document.createElement('div');
+        linesEl.className = 'lines';
+        linesEl.setAttribute('aria-hidden', 'true');
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= lineCount; i += 1) {
+            const span = document.createElement('span');
+            span.className = 'line';
+            span.textContent = String(i);
+            frag.appendChild(span);
+        }
+        linesEl.appendChild(frag);
 
-		if (!shortname || !disqusEl) {
-			$('.post-comments-disqus').css({
-				'display' : 'none'
-			});
-		} else {
-			if (window.DISQUS) {
-				return DISQUS.reset({
-					reload: true,
-					config: function () {
-						this.page.identifier = location.pathname;
-						this.page.url = location.origin + location.pathname;
-					}
-				});
-			}
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'codeblock-copy';
+        copyBtn.textContent = copyLabel;
+        copyBtn.setAttribute('aria-label', copyLabel);
+        let resetTimer = null;
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await copyText(rawText);
+                copyBtn.textContent = copiedLabel;
+                copyBtn.classList.add('is-copied');
+                window.clearTimeout(resetTimer);
+                resetTimer = window.setTimeout(() => {
+                    copyBtn.textContent = copyLabel;
+                    copyBtn.classList.remove('is-copied');
+                }, 1800);
+            } catch (_) {
+                // Ignore clipboard denial errors
+            }
+        });
 
-			$.ajax({
-				type: "GET",
-				url: "//" + shortname + ".disqus.com/embed.js",
-				dataType: "script",
-				cache: true
-			});
-		}
-	}
-	comments();
+        pre.classList.add('codeblock');
+        pre.appendChild(linesEl);
+        pre.appendChild(copyBtn);
+    });
 
-	/* ==========================================================================
-	   Reload all scripts after AJAX load
-	   ========================================================================== */
+    /* ==========================================================================
+       Koenig Gallery Aspect Ratios (Null-Safe)
+       ========================================================================== */
 
-	function reload() {
-		grid();
-		ajaxLinkClass();
-		highlight();
-		gallery();
-		video();
-		comments();
-	}
+    document.querySelectorAll('.kg-gallery-image img').forEach((image) => {
+        const container = image.closest('.kg-gallery-image');
+        const width = Number(image.getAttribute('width'));
+        const height = Number(image.getAttribute('height'));
+        if (container && width > 0 && height > 0) {
+            container.style.flex = `${width / height} 1 0%`;
+        }
+    });
 
-	/* ==========================================================================
-	   Add class for ajax loading
-	   ========================================================================== */
+    /* ==========================================================================
+       Reading Progress Bar
+       ========================================================================== */
 
-	function isAjaxEligible(link) {
-		var href = link.attr('href');
-		if (!href) {
-			return false;
-		}
-		if (link.hasClass('rss') ||
-			link.is('[data-portal], [data-ghost-search], [data-action], [target="_blank"], [download]') ||
-			link.closest('.kg-card, #ghost-comments-root, .gh-portal-triggerbtn-wrapper').length > 0) {
-			return false;
-		}
-		if (href.charAt(0) === '#' ||
-			href.indexOf('#/') > -1 ||
-			href.indexOf('/ghost/') > -1 ||
-			href.indexOf('mailto:') === 0 ||
-			href.indexOf('tel:') === 0) {
-			return false;
-		}
-		return true;
-	}
+    const progressBar = document.getElementById('reading-progress');
+    if (progressBar) {
+        let ticking = false;
+        const updateProgress = () => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+            progressBar.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        }, { passive: true });
+        window.addEventListener('resize', updateProgress, { passive: true });
+        updateProgress();
+    }
 
-	function ajaxLinkClass() {
+    /* ==========================================================================
+       Optional Disqus Fallback (only when Ghost native comments are disabled)
+       ========================================================================== */
 
-		$('a[href^="' + window.location.origin + '"], .post-image a, .post-title a, .post-more a, .post-meta a, .post-tags a, #pagination a').each(function() {
-			var link = $(this);
+    if (!document.getElementById('post-comments')) {
+        const disqusEl = document.getElementById('disqus_thread');
+        const shortname = (disqusEl && disqusEl.getAttribute('data-disqus-shortname')) ||
+            (typeof window.disqus === 'string' ? window.disqus : '');
 
-			if (isAjaxEligible(link)) {
-				var href = link.attr('href');
-				link.addClass('js-ajax-link');
-
-				if (href.indexOf('page') > -1) {
-					link.addClass('js-archive-index');
-				}
-
-				if (href === window.location.origin || href === window.location.origin + "/" || href === "/") {
-					link.addClass('js-home-index');
-				}
-
-				if (href.indexOf('tag') > -1) {
-					link.addClass('js-tag-index');
-				}
-
-				if (href.indexOf('author') > -1) {
-					link.addClass('js-author-index');
-				}
-			}
-		});
-	}
-	ajaxLinkClass();
-
-	/* ==========================================================================
-	   Ajax Loading
-	   ========================================================================== */
-
-	var History = window.History;
-	var loading = false;
-	var ajaxContainer = $('#ajax-container');
-
-	if (!History.enabled) {
-		return false;
-	}
-
-	function runEmbeddedScripts(container) {
-		var scripts = container.querySelectorAll('script[data-ghost-comments]');
-		scripts.forEach(function(oldScript) {
-			var newScript = document.createElement('script');
-			Array.prototype.slice.call(oldScript.attributes).forEach(function(attr) {
-				newScript.setAttribute(attr.name, attr.value);
-			});
-			oldScript.parentNode.replaceChild(newScript, oldScript);
-		});
-		if (container.querySelector('script[data-ghost-comment-count]')) {
-			var countSdk = document.querySelector('script[src*="comment-counts"]');
-			if (countSdk && countSdk.parentNode) {
-				var freshSdk = document.createElement('script');
-				Array.prototype.slice.call(countSdk.attributes).forEach(function(attr) {
-					freshSdk.setAttribute(attr.name, attr.value);
-				});
-				countSdk.parentNode.replaceChild(freshSdk, countSdk);
-			}
-		}
-	}
-
-	var lastLocation = window.location.pathname + window.location.search;
-
-	History.Adapter.bind(window, 'statechange', function() {
-		var State = History.getState();
-		var parserLink = document.createElement('a');
-		parserLink.href = State.url;
-		var nextLocation = parserLink.pathname + parserLink.search;
-		if (nextLocation === lastLocation) {
-			loading = false;
-			html.removeClass('loading').removeClass('post-loading');
-			NProgress.done();
-			return;
-		}
-		lastLocation = nextLocation;
-		html.addClass('loading');
-		$.get(State.url, function(result) {
-			var parser = new DOMParser();
-			var doc = parser.parseFromString(result, 'text/html');
-			var newContainer = doc.getElementById('ajax-container');
-			if (!newContainer) {
-				window.location.href = State.url;
-				return;
-			}
-			var titleMatch = result.match(/<title>([\s\S]*?)<\/title>/i);
-			var title = titleMatch ? titleMatch[1] : document.title;
-
-			ajaxContainer.fadeOut(500, function() {
-				if(html.hasClass('push-next')) {
-					html.removeClass('push-next');
-					html.addClass('pushed-next');
-				}
-				if(html.hasClass('push-prev')) {
-					html.removeClass('push-prev');
-					html.addClass('pushed-prev');
-				}
-				document.title = $('<textarea/>').html(title).text();
-				ajaxContainer[0].innerHTML = newContainer.innerHTML;
-				runEmbeddedScripts(ajaxContainer[0]);
-				body.removeClass();
-				body.addClass($('#body-class').attr('class'));
-				NProgress.done();
-				ajaxContainer.fadeIn(500);
-				$(document).scrollTop(0);
-				setTimeout(function() {
-					html.removeClass('loading').removeClass('post-loading');
-				}, 50);
-				reload();
-				loading = false;
-			});
-		}).fail(function() {
-			window.location.href = State.url;
-		});
-	});
-	$('body').on('click', '.js-ajax-link', function(e) {
-	    e.preventDefault();
-
-		var link = $(this);
-
-		if(link.hasClass('post-nav-item') || link.hasClass('pagination-item')) {
-			if(link.hasClass('post-nav-next') || link.hasClass('pagination-next')) {
-				html.removeClass('pushed-prev');
-				html.addClass('push-next');
-			}
-			if(link.hasClass('post-nav-prev') || link.hasClass('pagination-prev')) {
-				html.removeClass('pushed-next');
-				html.addClass('push-prev');
-			}
-		} else {
-			html.removeClass('pushed-next');
-			html.removeClass('pushed-prev');
-		}
-
-    if (loading === false) {
-			var currentState = History.getState();
-			var url = $(this).prop('href');
-			var title = $(this).attr('title') || null;
-
-	    if (url.replace(/\/$/, "") !== currentState.url.replace(/\/$/, "")) {
-				loading = true;
-				html.addClass('loading');
-				NProgress.start();
-				History.pushState({}, title, url);
-	    }
-   	}
-	});
-
-	$('body').on('click', '.js-ajax-link:not(.post-nav-item)', function() {
-		html.addClass('post-loading');
-		var post = $(this).parents('.post');
-		post.addClass('initial');
-		setTimeout(function() {
-			post.addClass('active');
-		}, 1);
-	});
+        if (!shortname || !disqusEl) {
+            document.querySelectorAll('.post-comments-disqus').forEach((el) => {
+                el.style.display = 'none';
+            });
+        } else if (!document.querySelector('script[data-disqus-embed]')) {
+            const script = document.createElement('script');
+            script.src = `https://${encodeURIComponent(shortname)}.disqus.com/embed.js`;
+            script.async = true;
+            script.setAttribute('data-disqus-embed', 'true');
+            script.setAttribute('data-timestamp', String(Date.now()));
+            document.body.appendChild(script);
+        }
+    }
 });
