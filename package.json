@@ -2,9 +2,9 @@
   "name": "bleak",
   "description": "Ghost Theme",
   "demo": "https://blog.milanmenezes.me",
-  "version": "11.0.0",
+  "version": "11.1.0",
   "engines": {
-    "ghost": ">=6.0.0"
+    "ghost": ">=6.38.0"
   },
   "license": "MIT",
   "screenshots": {
@@ -58,6 +58,30 @@
       },
       "xl": {
         "width": 1920
+      }
+    },
+    "custom": {
+      "sticky_header": {
+        "type": "boolean",
+        "default": false,
+        "description": "Keep the navigation bar fixed at the top while scrolling"
+      },
+      "show_search": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the native Ghost search button in the navigation"
+      },
+      "show_post_excerpt": {
+        "type": "boolean",
+        "default": false,
+        "group": "post",
+        "description": "Display the custom excerpt below the post title"
+      },
+      "disqus_shortname": {
+        "type": "text",
+        "default": "",
+        "group": "post",
+        "description": "Optional Disqus shortname (used when Ghost comments are disabled)"
       }
     }
   }

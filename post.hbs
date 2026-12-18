@@ -14,26 +14,40 @@
 						<header class="post-header{{#if feature_image}} has-cover{{/if}}">
 							<div class="inner">
 								<span class="post-meta">
-									<span class="post-meta-author">{{authors}}</span> | <span class="post-meta-date">{{date format="DD MMM YYYY"}}</span> | <span class="post-meta-reading-time">{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>
+									<span class="post-meta-author">{{authors}}</span> | <span class="post-meta-date">{{date format="DD MMM YYYY"}}</span> | <span class="post-meta-reading-time">{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>{{#if @site.comments_enabled}}{{#if comments}}<a class="post-meta-comments" href="#post-comments">{{comment_count empty="" singular=(t "comment") plural=(t "comments") autowrap="span" class="post-meta-comment-count"}}</a>{{/if}}{{/if}}
 								</span>
 								<div class="clear"></div>
 								<h1 class="post-title">{{{title}}}</h1>
+								{{#if @custom.show_post_excerpt}}
+								{{#if custom_excerpt}}
+								<p class="post-header-excerpt">{{custom_excerpt}}</p>
+								{{/if}}
+								{{/if}}
 							</div>
 							{{#if feature_image}}
-							<div class="post-cover">
+							<figure class="post-cover">
 								<img
-								srcset="{{img_url feature_image size="s"}} 320w,
-					              {{img_url feature_image size="m"}} 640w,
-					              {{img_url feature_image size="l"}} 960w,
-					              {{img_url feature_image size="xl"}} 1920w"
-					      src="{{img_url feature_image size="xl"}}"
-								alt="{{title}}" />
-							</div>
+									srcset="{{img_url feature_image size="s"}} 320w,
+											{{img_url feature_image size="m"}} 640w,
+											{{img_url feature_image size="l"}} 960w,
+											{{img_url feature_image size="xl"}} 1920w"
+									sizes="(max-width: 1000px) 100vw, 1920px"
+									src="{{img_url feature_image size="xl"}}"
+									alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}" />
+							</figure>
 							{{/if}}
 						</header>
 
+						{{#if feature_image}}
+						{{#if feature_image_caption}}
 						<div class="inner">
-							<section class="post-content">
+							<p class="post-cover-caption">{{{feature_image_caption}}}</p>
+						</div>
+						{{/if}}
+						{{/if}}
+
+						<div class="inner">
+							<section class="post-content gh-content">
 								{{content}}
 							</section>
 
@@ -45,19 +59,31 @@
 								</div>
 
 								<div class="post-share">
-									<a class="icon-twitter" href="https://twitter.com/share?text={{title}}&url={{url absolute="true"}}" onclick="window.open(this.href, 'twitter-share', 'width=550,height=235');return false;">
-										<span>Twitter</span>
-									</a>
-									<a class="icon-facebook" href="https://www.facebook.com/sharer/sharer.php?u={{url absolute="true"}}" onclick="window.open(this.href, 'facebook-share','width=580,height=296');return false;">
-										<span>Facebook</span>
+									<a class="post-share-button" href="#/share" aria-label='{{t "Share"}}'>
+										{{> "icons/share"}}
+										<span>{{t "Share"}}</span>
 									</a>
 								</div>
 
 							</footer>
 
-							<aside class="post-comments">
+							{{#if comments}}
+							<aside id="post-comments" class="post-comments post-comments-native">
+								{{comments}}
+							</aside>
+							{{else}}
+							{{#unless @site.comments_enabled}}
+							{{#if @custom.disqus_shortname}}
+							<aside class="post-comments post-comments-disqus">
+								<div id="disqus_thread" data-disqus-shortname="{{@custom.disqus_shortname}}"></div>
+							</aside>
+							{{else}}
+							<aside class="post-comments post-comments-disqus">
 								<div id="disqus_thread"></div>
 							</aside>
+							{{/if}}
+							{{/unless}}
+							{{/if}}
 						</div>
 
 						<aside class="post-author">
@@ -72,7 +98,7 @@
 										<aside class="post-author-card">
 											<figure class="post-author-avatar avatar">
 												{{#if profile_image}}
-													<img src="{{profile_image}}" alt="{{name}}" />
+													<img src="{{img_url profile_image size="s"}}" alt="{{name}}" loading="lazy" />
 												{{/if}}
 											</figure>
 											<div class="post-author-bio">
@@ -85,14 +111,11 @@
 													<span class="post-author-meta-location"><i class="icon-location"></i> {{location}}</span>
 													{{/if}}
 													{{#if website}}
-													<span class="post-author-meta-website"><a target="_blank" href="{{website}}" title="{{t "Website"}}"><i class="icon-link"></i> {{website}}</a></span>
+													<span class="post-author-meta-website"><a target="_blank" rel="noopener noreferrer" href="{{website}}" title="{{t "Website"}}"><i class="icon-link"></i> {{website}}</a></span>
 													{{/if}}
-													{{#if twitter}}
-													<span class="post-author-meta-twitter"><a target="_blank" href="https://twitter.com/{{twitter}}" title="{{t "Twitter"}}"><i class="icon-twitter"></i></a></span>
-													{{/if}}
-													{{#if facebook}}
-													<span class="post-author-meta-facebook"><a target="_blank" href="https://facebook.com/{{facebook}}" title="{{t "Facebook"}}"><i class="icon-facebook"></i></a></span>
-													{{/if}}
+													{{#social_accounts this}}
+													<span class="post-author-meta-social post-author-meta-{{type}}"><a target="_blank" rel="noopener noreferrer" href="{{href}}" aria-label="{{name}}" title="{{name}}">{{#> (concat "icons/" type)}}<span>{{name}}</span>{{/undefined}}</a></span>
+													{{/social_accounts}}
 												</span>
 											</div>
 										</aside>

@@ -34,7 +34,11 @@ jQuery(function($) {
 		}
 	}
 
-	body.on('click', '.overlay, #menu a', function() {
+	body.on('click', '.overlay, #menu a, #menu button[data-portal]', function() {
+		var portalTarget = $(this).attr('data-portal');
+		if (portalTarget) {
+			window.location.hash = '#/portal/' + portalTarget;
+		}
 		if (html.hasClass('menu-active')) {
 			var target = $('[data-target="menu"]').not('[data-action]');
 			menu(target);
@@ -115,12 +119,20 @@ jQuery(function($) {
 	video();
 
 	/* ==========================================================================
-	   Initialize and load Disqus
+	   Initialize comments (Ghost native or optional Disqus fallback)
 	   ========================================================================== */
 
 	function comments() {
-		if (typeof disqus === 'undefined' || !document.getElementById('disqus_thread')) {
-			$('.post-comments').css({
+		var nativeRoot = document.getElementById('post-comments');
+		if (nativeRoot) {
+			return;
+		}
+
+		var disqusEl = document.getElementById('disqus_thread');
+		var shortname = (disqusEl && disqusEl.getAttribute('data-disqus-shortname')) || (typeof disqus !== 'undefined' ? disqus : '');
+
+		if (!shortname || !disqusEl) {
+			$('.post-comments-disqus').css({
 				'display' : 'none'
 			});
 		} else {
@@ -136,7 +148,7 @@ jQuery(function($) {
 
 			$.ajax({
 				type: "GET",
-				url: "//" + disqus + ".disqus.com/embed.js",
+				url: "//" + shortname + ".disqus.com/embed.js",
 				dataType: "script",
 				cache: true
 			});
@@ -161,27 +173,48 @@ jQuery(function($) {
 	   Add class for ajax loading
 	   ========================================================================== */
 
+	function isAjaxEligible(link) {
+		var href = link.attr('href');
+		if (!href) {
+			return false;
+		}
+		if (link.hasClass('rss') ||
+			link.is('[data-portal], [data-ghost-search], [data-action], [target="_blank"], [download]') ||
+			link.closest('.kg-card, #ghost-comments-root, .gh-portal-triggerbtn-wrapper').length > 0) {
+			return false;
+		}
+		if (href.charAt(0) === '#' ||
+			href.indexOf('#/') > -1 ||
+			href.indexOf('/ghost/') > -1 ||
+			href.indexOf('mailto:') === 0 ||
+			href.indexOf('tel:') === 0) {
+			return false;
+		}
+		return true;
+	}
+
 	function ajaxLinkClass() {
 
 		$('a[href^="' + window.location.origin + '"], .post-image a, .post-title a, .post-more a, .post-meta a, .post-tags a, #pagination a').each(function() {
 			var link = $(this);
 
-			if(!link.hasClass('rss')) {
+			if (isAjaxEligible(link)) {
+				var href = link.attr('href');
 				link.addClass('js-ajax-link');
 
-				if (link.attr('href').indexOf('page') > -1) {
+				if (href.indexOf('page') > -1) {
 					link.addClass('js-archive-index');
 				}
 
-				if (link.attr('href') === window.location.origin || link.attr('href') === window.location.origin + "/" || link.attr('href') === "/") {
+				if (href === window.location.origin || href === window.location.origin + "/" || href === "/") {
 					link.addClass('js-home-index');
 				}
 
-				if (link.attr('href').indexOf('tag') > -1) {
+				if (href.indexOf('tag') > -1) {
 					link.addClass('js-tag-index');
 				}
 
-				if (link.attr('href').indexOf('author') > -1) {
+				if (href.indexOf('author') > -1) {
 					link.addClass('js-author-index');
 				}
 			}
@@ -201,13 +234,52 @@ jQuery(function($) {
 		return false;
 	}
 
+	function runEmbeddedScripts(container) {
+		var scripts = container.querySelectorAll('script[data-ghost-comments]');
+		scripts.forEach(function(oldScript) {
+			var newScript = document.createElement('script');
+			Array.prototype.slice.call(oldScript.attributes).forEach(function(attr) {
+				newScript.setAttribute(attr.name, attr.value);
+			});
+			oldScript.parentNode.replaceChild(newScript, oldScript);
+		});
+		if (container.querySelector('script[data-ghost-comment-count]')) {
+			var countSdk = document.querySelector('script[src*="comment-counts"]');
+			if (countSdk && countSdk.parentNode) {
+				var freshSdk = document.createElement('script');
+				Array.prototype.slice.call(countSdk.attributes).forEach(function(attr) {
+					freshSdk.setAttribute(attr.name, attr.value);
+				});
+				countSdk.parentNode.replaceChild(freshSdk, countSdk);
+			}
+		}
+	}
+
+	var lastLocation = window.location.pathname + window.location.search;
+
 	History.Adapter.bind(window, 'statechange', function() {
-		html.addClass('loading');
 		var State = History.getState();
+		var parserLink = document.createElement('a');
+		parserLink.href = State.url;
+		var nextLocation = parserLink.pathname + parserLink.search;
+		if (nextLocation === lastLocation) {
+			loading = false;
+			html.removeClass('loading').removeClass('post-loading');
+			NProgress.done();
+			return;
+		}
+		lastLocation = nextLocation;
+		html.addClass('loading');
 		$.get(State.url, function(result) {
-			var $html = $(result);
-			var newContent = $('#ajax-container', $html).contents();
-			var title = result.match(/<title>(.*?)<\/title>/)[1];
+			var parser = new DOMParser();
+			var doc = parser.parseFromString(result, 'text/html');
+			var newContainer = doc.getElementById('ajax-container');
+			if (!newContainer) {
+				window.location.href = State.url;
+				return;
+			}
+			var titleMatch = result.match(/<title>([\s\S]*?)<\/title>/i);
+			var title = titleMatch ? titleMatch[1] : document.title;
 
 			ajaxContainer.fadeOut(500, function() {
 				if(html.hasClass('push-next')) {
@@ -219,7 +291,8 @@ jQuery(function($) {
 					html.addClass('pushed-prev');
 				}
 				document.title = $('<textarea/>').html(title).text();
-				ajaxContainer.html(newContent);
+				ajaxContainer[0].innerHTML = newContainer.innerHTML;
+				runEmbeddedScripts(ajaxContainer[0]);
 				body.removeClass();
 				body.addClass($('#body-class').attr('class'));
 				NProgress.done();
@@ -231,6 +304,8 @@ jQuery(function($) {
 				reload();
 				loading = false;
 			});
+		}).fail(function() {
+			window.location.href = State.url;
 		});
 	});
 	$('body').on('click', '.js-ajax-link', function(e) {

@@ -5,15 +5,20 @@
         <figure class="post-image">
             <a href="{{url absolute="true"}}">
                 <img
-                srcset="{{img_url feature_image size="s"}} 320w,
-                                {{img_url feature_image size="m"}} 640w"
-                src="{{img_url feature_image size="m"}}"
-                alt="{{title}}" />
+                    srcset="{{img_url feature_image size="s"}} 320w,
+                            {{img_url feature_image size="m"}} 640w"
+                    sizes="(max-width: 640px) 100vw, 640px"
+                    src="{{img_url feature_image size="m"}}"
+                    alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
+                    loading="lazy" />
             </a>
         </figure>
         {{/if}}
         <span class="post-meta">
             <span class="post-date">{{date format="DD MMM YYYY"}}</span>
+            {{#unless access}}
+            <span class="post-visibility">{{> "icons/lock"}} {{#match visibility "members"}}{{t "Members"}}{{else}}{{t "Paid"}}{{/match}}</span>
+            {{/unless}}
         </span>
         <h2 class="post-title"><a href="{{url absolute="true"}}">{{{title}}}</a></h2>
         <p class="post-excerpt">{{excerpt words="15"}}&hellip;</p>

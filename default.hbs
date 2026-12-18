@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{@site.locale}}">
 
 <head>
 	<meta charset="utf-8" />
@@ -16,7 +16,7 @@
 	{{ghost_head}}
 </head>
 
-<body class="{{body_class}}">
+<body class="{{body_class}}{{#if @custom.sticky_header}} is-sticky-header{{/if}}">
 	<div id="wrapper">
 		<div id="ajax-container">
 
@@ -24,7 +24,7 @@
 				<div class="nav-logo">
 					<a href="{{@site.url}}">
 						{{#if @site.logo}}
-						<img src="{{@site.logo}}" alt='{{t "Logo" }}' />
+						<img src="{{@site.logo}}" alt='{{t "Logo"}}' />
 						{{/if}}
 						<span class="name">{{@site.title}}</span>
 						{{#if @site.description}}
@@ -35,38 +35,62 @@
 				<div class="nav-menu">
 					{{#if @site.navigation}}
 					{{navigation}}
-					<a class="nav-menu-open" data-action="menu" data-target="menu"><i class="icon-menu"></i></a>
+					{{/if}}
+					{{#if @custom.show_search}}
+					<a class="nav-search" href="#/search" data-ghost-search aria-label='{{t "Search"}}'>{{> "icons/search"}}</a>
+					{{/if}}
+					{{#if @site.members_enabled}}
+					<div class="nav-members">
+						{{#if @member}}
+						<a class="nav-member-btn" href="#/portal/account" data-portal="account">{{t "Account"}}</a>
+						{{else}}
+						<a class="nav-member-btn" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+						{{#unless @site.members_invite_only}}
+						<a class="nav-member-btn cta" href="#/portal/signup" data-portal="signup">{{t "Sign up"}}</a>
+						{{/unless}}
+						{{/if}}
+					</div>
+					{{/if}}
+					{{#if @site.navigation}}
+					<a class="nav-menu-open" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}'><i class="icon-menu"></i></a>
+					{{else}}
+					{{#if @site.members_enabled}}
+					<a class="nav-menu-open" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}'><i class="icon-menu"></i></a>
+					{{/if}}
 					{{/if}}
 				</div>
 			</nav>
 
 			{{{body}}}
-			<div id="body-class" style="display: none;" class="{{body_class}}"></div>
+			<div id="body-class" style="display: none;" class="{{body_class}}{{#if @custom.sticky_header}} is-sticky-header{{/if}}"></div>
 
 			<footer id="footer">
+				{{#if @site.secondary_navigation}}
+				<nav class="footer-nav" aria-label="Secondary">
+					{{navigation type="secondary"}}
+				</nav>
+				{{/if}}
 				<section class="credits">
-					{{!-- <span class="credits-theme">{{t "Theme" }} <a href="https://github.com/zutrinken/bleak"
-							target="_blank" rel="nofollow">Bleak</a> {{t "by"}} <a href="https://github.com/zutrinken"
-							target="_blank" rel="nofollow">zutrinken</a></span> --}}
-					<span class="credits-theme">{{t "Made with ❤️ by Milan Menezes" }}</span>
+					<span class="credits-theme">{{t "Made with ❤️ by Milan Menezes"}}</span>
 					<span class="credits-links">
-						{{#if @site.twitter}}
-						<a class="twitter" href='{{social_url type=" twitter"}}' title="{{@site.twitter}}"><i
-								class="icon-twitter"></i></a>
+						{{#social_accounts @site}}
+						<a class="social-link social-link-{{type}}" href="{{href}}" target="_blank" rel="noopener noreferrer" aria-label="{{name}}" title="{{name}}">{{#> (concat "icons/" type)}}<span>{{name}}</span>{{/undefined}}</a>
+						{{/social_accounts}}
+						{{#if @site.recommendations_enabled}}
+						<a class="recommendations" href="#/portal/recommendations" data-portal="recommendations">{{t "Recommendations"}}</a>
 						{{/if}}
-						{{#if @site.facebook}}
-						<a class="facebook" href='{{social_url type=" facebook"}}' title="{{@site.facebook}}"><i
-								class="icon-facebook"></i></a>
-						{{/if}}
-						<a class="rss" href="{{@site.url}}/rss/"><i class="icon-rss"></i></a>
+						<a class="rss" href="{{@site.url}}/rss/" aria-label='{{t "RSS"}}' title='{{t "RSS"}}'><i class="icon-rss"></i></a>
 					</span>
-					<span class="credits-software">{{t "Published with"}} <a href="http://ghost.org" target="_blank"
-							rel="nofollow">Ghost</a></span>
+					<span class="credits-software">{{t "Published with"}} <a href="https://ghost.org" target="_blank" rel="noopener noreferrer">Ghost</a></span>
 				</section>
 			</footer>
 
 			{{#if @site.navigation}}
 			{{> navigation-modal}}
+			{{else}}
+			{{#if @site.members_enabled}}
+			{{> navigation-modal}}
+			{{/if}}
 			{{/if}}
 		</div>
 	</div>
