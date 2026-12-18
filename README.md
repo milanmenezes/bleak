@@ -62,29 +62,19 @@ You can make the navigation stick to the top by adding the following lines via c
 
 ## Development
 
-Install [Grunt](http://gruntjs.com/getting-started/):
+Requires **Node.js 20+** and **Ghost >= 6.38.0**.
 
-	npm install -g grunt-cli
+```bash
+npm install
+npm run build
+npm test
+```
 
-Install Grunt modules:
+Watch for changes during development:
 
-	npm install
-
-Install [Bower](https://bower.io):
-
-	npm install -g bower
-
-Install Bower components:
-
-	bower install
-
-Build Grunt project:
-
-	grunt
-
-Distribute Grunt project:
-
-	grunt build
+```bash
+npm run dev
+```
 
 ## Copyright & License
 

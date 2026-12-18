@@ -2,24 +2,21 @@
 
 	<div id="push">
 
-		{{#get "posts" limit="1" include="tags,authors" filter="tag:hash-pinned"}}
-
-   			{{#foreach posts visibility="all"}}
-
-      			{{> "post-card"}}
-				  
-   			{{/foreach}}
-
-		{{/get}}
-
-		{{#get "posts" include="tags,authors" filter="tag:-hash-pinned"}}
-
-   			{{#foreach posts visibility="all"}}
-
-      			{{> "post-card"}}
-				  
-   			{{/foreach}}
-
+		{{#get "posts" limit="1" include="tags,authors" filter="featured:true,tag:hash-pinned" as |pinned_posts|}}
+			{{#if pinned_posts}}
+				{{#foreach pinned_posts visibility="all"}}
+					{{> "post-card"}}
+					{{#get "posts" limit="14" include="tags,authors" filter="id:-{{id}}" as |recent_posts|}}
+						{{#foreach recent_posts visibility="all"}}
+							{{> "post-card"}}
+						{{/foreach}}
+					{{/get}}
+				{{/foreach}}
+			{{else}}
+				{{#foreach posts}}
+					{{> "post-card"}}
+				{{/foreach}}
+			{{/if}}
 		{{/get}}
 
 	</div>

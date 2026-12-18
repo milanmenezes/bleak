@@ -2,9 +2,10 @@
   "name": "bleak",
   "description": "Ghost Theme",
   "demo": "https://blog.milanmenezes.me",
-  "version": "11.1.0",
+  "version": "11.2.0",
   "engines": {
-    "ghost": ">=6.38.0"
+    "ghost": ">=6.38.0",
+    "node": ">=20.0.0"
   },
   "license": "MIT",
   "screenshots": {
@@ -31,17 +32,28 @@
     "type": "git",
     "url": "https://github.com/milanmenezes/bleak.git"
   },
+  "scripts": {
+    "build:css": "sass src/sass/style.scss assets/css/style.css --load-path=node_modules --no-source-map --silence-deprecation=import && postcss assets/css/style.css --replace --no-map",
+    "build:js": "esbuild src/js/script.js --bundle --minify --target=es2020 --outfile=assets/js/script.js",
+    "build": "npm run build:css && npm run build:js",
+    "dev:css": "sass --watch src/sass/style.scss:assets/css/style.css --load-path=node_modules --silence-deprecation=import",
+    "dev:js": "esbuild src/js/script.js --bundle --watch --target=es2020 --outfile=assets/js/script.js",
+    "dev": "run-p dev:css dev:js",
+    "test": "gscan --v6 ."
+  },
   "devDependencies": {
-    "autoprefixer-core": "^6.0.1",
-    "grunt": "^1.0.1",
-    "grunt-contrib-clean": "^1.1.0",
-    "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-cssmin": "^2.2.1",
-    "grunt-contrib-uglify": "^3.3.0",
-    "grunt-contrib-watch": "^1.0.0",
-    "grunt-postcss": "^0.9.0",
-    "grunt-sass": "^2.1.0",
-    "load-grunt-tasks": "^3.5.2"
+    "autoprefixer": "^10.4.20",
+    "cssnano": "^7.0.6",
+    "esbuild": "^0.25.0",
+    "gscan": "^6.8.0",
+    "highlight.js": "^11.11.1",
+    "imagesloaded": "^5.0.0",
+    "masonry-layout": "^4.2.2",
+    "normalize.css": "^8.0.1",
+    "npm-run-all2": "^7.0.2",
+    "postcss": "^8.5.0",
+    "postcss-cli": "^11.0.0",
+    "sass": "^1.83.0"
   },
   "config": {
     "card_assets": true,

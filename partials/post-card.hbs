@@ -1,27 +1,35 @@
 <article class="{{post_class}}">
     <div class="inner">
-        <a class="post-link" href="{{url absolute="true"}}"></a>
+        <a class="post-link" href="{{url absolute="true"}}" aria-label="{{title}}"></a>
         {{#if feature_image}}
         <figure class="post-image">
-            <a href="{{url absolute="true"}}">
-                <img
-                    srcset="{{img_url feature_image size="s"}} 320w,
-                            {{img_url feature_image size="m"}} 640w"
-                    sizes="(max-width: 640px) 100vw, 640px"
-                    src="{{img_url feature_image size="m"}}"
-                    alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
-                    loading="lazy" />
+            <a href="{{url absolute="true"}}" tabindex="-1">
+                <picture>
+                    <source
+                        type="image/webp"
+                        srcset="{{img_url feature_image size="s" format="webp"}} 320w,
+                                {{img_url feature_image size="m" format="webp"}} 640w"
+                        sizes="(max-width: 640px) 100vw, 640px" />
+                    <img
+                        srcset="{{img_url feature_image size="s"}} 320w,
+                                {{img_url feature_image size="m"}} 640w"
+                        sizes="(max-width: 640px) 100vw, 640px"
+                        src="{{img_url feature_image size="m"}}"
+                        alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
+                        loading="lazy"
+                        decoding="async" />
+                </picture>
             </a>
         </figure>
         {{/if}}
         <span class="post-meta">
-            <span class="post-date">{{date format="DD MMM YYYY"}}</span>
+            <time class="post-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="DD MMM YYYY"}}</time>
             {{#unless access}}
             <span class="post-visibility">{{> "icons/lock"}} {{#match visibility "members"}}{{t "Members"}}{{else}}{{t "Paid"}}{{/match}}</span>
             {{/unless}}
         </span>
         <h2 class="post-title"><a href="{{url absolute="true"}}">{{{title}}}</a></h2>
         <p class="post-excerpt">{{excerpt words="15"}}&hellip;</p>
-        <span class="post-more"><a href="{{url absolute="true"}}">{{t "Read more"}} <i class="icon-arrow-right"></i></a></span>
+        <span class="post-more"><a href="{{url absolute="true"}}" tabindex="-1">{{t "Read more"}} <i class="icon-arrow-right"></i></a></span>
     </div>
 </article>
