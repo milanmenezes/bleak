@@ -42,17 +42,23 @@ $breakpoint-desktop:	70em;
 
 @mixin dark-theme {
   color-scheme: dark;
+  --color-primary: #8E929E;
+  --color-primary-active: #B2B6C2;
+  @supports (color: color-mix(in srgb, #000 50%, #fff)) {
+    --color-primary: color-mix(in srgb, var(--ghost-accent-color, #36D995) 55%, #fff);
+    --color-primary-active: color-mix(in srgb, var(--ghost-accent-color, #36D995) 40%, #fff);
+  }
   --color-surface: #181A20;
-  --color-gray-97: #0F1115;
+  --color-gray-97: #0E1015;
   --color-gray-90: #252830;
   --color-gray-85: #323640;
-  --color-gray-65: #7A7F8D;
-  --color-gray-50: #9CA1B0;
-  --color-gray-40: #C2C6D1;
-  --color-gray-25: #E0E3EB;
+  --color-gray-65: #848998;
+  --color-gray-50: #A3A8B8;
+  --color-gray-40: #C6CAD6;
+  --color-gray-25: #E2E5ED;
   --color-gray-15: #F4F5F8;
-  --color-featured-bg: #22252E;
-  --color-featured-text: #D0D4DE;
+  --color-featured-bg: #262A36;
+  --color-featured-text: #D4D8E2;
   --color-cover-bg: #12141A;
   --color-code-bg: #111318;
   --color-code-text: #E6E9F0;
@@ -3389,5 +3395,36 @@ body.is-sticky-header .reading-progress {
 		padding-bottom: 0 !important;
 		margin-bottom: 0;
 		overflow: visible !important;
+	}
+}
+
+/* High-contrast featured card & pinned badge polish (works with dark accents) */
+.post-list .post .post-badge-pinned {
+	background: $color-gray-90;
+	color: $color-gray-25;
+}
+
+.post-list .post.featured {
+	.post-meta .post-primary-tag {
+		color: rgba(255, 255, 255, 0.85);
+
+		&:hover,
+		&:focus {
+			color: #fff;
+		}
+	}
+
+	.post-title:before {
+		border-bottom-color: $color-yellow-100;
+	}
+}
+
+:root[data-color-scheme="dark"] .post-list .post.featured .inner {
+	border: 1px solid #383D4F;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root[data-color-scheme="auto"] .post-list .post.featured .inner {
+		border: 1px solid #383D4F;
 	}
 }

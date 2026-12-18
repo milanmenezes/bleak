@@ -27,7 +27,9 @@
         {{/if}}
         <div class="post-meta">
             {{#if pinned}}
+            {{#unless featured}}
             <span class="post-badge post-badge-pinned">{{> "icons/pin"}} {{t "Pinned"}}</span>
+            {{/unless}}
             {{/if}}
             {{#primary_tag}}
             <a class="post-primary-tag" href="{{url}}">{{name}}</a>
@@ -41,7 +43,7 @@
             {{/unless}}
         </div>
         <h2 class="post-title"><a href="{{url absolute="true"}}">{{{title}}}</a></h2>
-        <p class="post-excerpt">{{excerpt words="18"}}&hellip;</p>
+        <p class="post-excerpt">{{excerpt words="15"}}&hellip;</p>
         <span class="post-more"><a href="{{url absolute="true"}}" tabindex="-1">{{t "Read more"}} {{> "icons/arrow-right"}}</a></span>
     </div>
 </article>

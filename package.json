@@ -2,7 +2,7 @@
   "name": "bleak",
   "description": "Ghost Theme",
   "demo": "https://blog.milanmenezes.me",
-  "version": "12.0.0",
+  "version": "12.0.1",
   "engines": {
     "ghost": ">=6.38.0",
     "node": ">=20.0.0"
@@ -74,11 +74,11 @@
       "color_scheme": {
         "type": "select",
         "options": [
-          "Auto",
           "Light",
+          "Auto",
           "Dark"
         ],
-        "default": "Auto",
+        "default": "Light",
         "description": "Choose light, dark, or match the visitor's system preference"
       },
       "sticky_header": {

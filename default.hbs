@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{@site.locale}}" data-color-scheme="{{#match @custom.color_scheme "Dark"}}dark{{else}}{{#match @custom.color_scheme "Light"}}light{{else}}auto{{/match}}{{/match}}">
+<html lang="{{@site.locale}}" data-color-scheme="{{#match @custom.color_scheme "Dark"}}dark{{else}}{{#match @custom.color_scheme "Auto"}}auto{{else}}light{{/match}}{{/match}}">
 
 <head>
 	<meta charset="utf-8" />
@@ -22,9 +22,6 @@
 			<nav id="nav" class="nav" aria-label="Primary">
 				<div class="nav-logo">
 					<a href="{{@site.url}}">
-						{{#if @site.logo}}
-						<img src="{{@site.logo}}" alt='{{t "Logo"}}' />
-						{{/if}}
 						<span class="name">{{@site.title}}</span>
 						{{#if @site.description}}
 						<span class="description">{{@site.description}}</span>
