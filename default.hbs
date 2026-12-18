@@ -1,27 +1,31 @@
 <!DOCTYPE html>
-<html lang="{{@site.locale}}" data-color-scheme="{{#match @custom.color_scheme "Dark"}}dark{{else}}{{#match @custom.color_scheme "Auto"}}auto{{else}}light{{/match}}{{/match}}">
+<html lang="{{@site.locale}}">
 
 <head>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 
 	<title>{{meta_title}}</title>
 
-	<link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
-	<link rel="stylesheet" href="https://fonts.bunny.net/css?family=merriweather-sans:300,300i,400,400i,700,700i,800|inconsolata:400,700&display=swap" />
+	<meta name="HandheldFriendly" content="True" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+	<link rel="stylesheet" type="text/css" href='{{asset "css/dependencies.css"}}' />
 	<link rel="stylesheet" type="text/css" href='{{asset "css/style.css"}}' />
 
 	{{ghost_head}}
 </head>
 
-<body class="{{body_class}}{{#if @custom.sticky_header}} is-sticky-header{{/if}}" data-copy-label='{{t "Copy"}}' data-copied-label='{{t "Copied"}}'>
-	<a class="skip-link" href="#main-content">{{t "Skip to content"}}</a>
+<body class="{{body_class}}{{#if @custom.sticky_header}} is-sticky-header{{/if}}">
 	<div id="wrapper">
 		<div id="ajax-container">
 
-			<nav id="nav" class="nav" aria-label="Primary">
+			<nav id="nav" class="nav">
 				<div class="nav-logo">
 					<a href="{{@site.url}}">
+						{{#if @site.logo}}
+						<img src="{{@site.logo}}" alt='{{t "Logo"}}' />
+						{{/if}}
 						<span class="name">{{@site.title}}</span>
 						{{#if @site.description}}
 						<span class="description">{{@site.description}}</span>
@@ -48,16 +52,17 @@
 					</div>
 					{{/if}}
 					{{#if @site.navigation}}
-					<button class="nav-menu-open" type="button" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}' aria-expanded="false" aria-controls="menu">{{> "icons/menu"}}</button>
+					<a class="nav-menu-open" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}'><i class="icon-menu"></i></a>
 					{{else}}
 					{{#if @site.members_enabled}}
-					<button class="nav-menu-open" type="button" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}' aria-expanded="false" aria-controls="menu">{{> "icons/menu"}}</button>
+					<a class="nav-menu-open" data-action="menu" data-target="menu" aria-label='{{t "Menu"}}'><i class="icon-menu"></i></a>
 					{{/if}}
 					{{/if}}
 				</div>
 			</nav>
 
 			{{{body}}}
+			<div id="body-class" style="display: none;" class="{{body_class}}{{#if @custom.sticky_header}} is-sticky-header{{/if}}"></div>
 
 			<footer id="footer">
 				{{#if @site.secondary_navigation}}
@@ -74,7 +79,7 @@
 						{{#if @site.recommendations_enabled}}
 						<a class="recommendations" href="#/portal/recommendations" data-portal="recommendations">{{t "Recommendations"}}</a>
 						{{/if}}
-						<a class="rss" href="{{@site.url}}/rss/" aria-label='{{t "RSS"}}' title='{{t "RSS"}}'>{{> "icons/rss"}}</a>
+						<a class="rss" href="{{@site.url}}/rss/" aria-label='{{t "RSS"}}' title='{{t "RSS"}}'><i class="icon-rss"></i></a>
 					</span>
 					<span class="credits-software">{{t "Published with"}} <a href="https://ghost.org" target="_blank" rel="noopener noreferrer">Ghost</a></span>
 				</section>
@@ -91,7 +96,8 @@
 	</div>
 	{{ghost_foot}}
 
-	<script src='{{asset "js/script.js"}}' defer></script>
+	<script type="text/javascript" src='{{asset "js/dependencies.js"}}'></script>
+	<script type="text/javascript" src='{{asset "js/script.js"}}'></script>
 </body>
 
 </html>
